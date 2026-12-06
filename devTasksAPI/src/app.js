@@ -8,7 +8,11 @@ const app = express();
 
 // Configurar CORS
 app.use(cors({
-    origin: "https://dev-taskss.vercel.app",
+    origin: [
+        "https://dev-taskss.vercel.app",
+        "http://localhost:5500",
+        "http://127.0.0.1:5500"
+    ],
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type"]
 }));
