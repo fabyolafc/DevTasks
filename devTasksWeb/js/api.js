@@ -1,108 +1,85 @@
-import { exibirTarefas } from "./dom.js";
+// Comunicação com a API REST (sem manipulação de DOM)
+import { obterToken } from './sessao.js?v=4';
 
-const API_URL = 'https://api-taskss.onrender.com/tarefas';
+// Rodando localmente (localhost/127.0.0.1) usa a API local; publicado usa o Render.
+// Para testar o front local contra a API de produção, abra com ?api=producao
+const ehLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
+const forcarProducao = new URLSearchParams(location.search).get('api') === 'producao';
 
-export async function getTarefas() {
-    try {
-        const resposta = await fetch(API_URL);
-        
-        if (!resposta.ok) {
-            throw new Error(`Erro ao buscar as tarefas`);
+const BASE_URL = ehLocal && !forcarProducao
+    ? 'http://localhost:3000'
+    : 'https://api-taskss.onrender.com';
+const API_URL = `${BASE_URL}/tarefas`;
+
+/** Disparado quando a API responde 401 numa rota protegida (token ausente/expirado). */
+export const EVENTO_SESSAO_EXPIRADA = 'devtasks:sessao-expirada';
+
+async function requisicao(url, opcoes = {}) {
+    const token = obterToken();
+    const resposta = await fetch(url, {
+        ...opcoes,
+        headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...(opcoes.headers || {})
         }
-        const tarefas = await resposta.json();
-        exibirTarefas(tarefas);
-    } catch (error) {
-        Toastify({
-            text: "Não foi possível carregar as tarefas",
-            duration: 4000,
-            gravity: "top",
-            position: "right",
-            backgroundColor: "linear-gradient(to right, #ef4444, #b91c1c)",
-            stopOnFocus: true
-        }).showToast();
+    });
+
+    let corpo = null;
+    try { corpo = await resposta.json(); } catch { /* resposta sem JSON */ }
+
+    if (!resposta.ok) {
+        const erros = corpo?.erros;
+        const mensagem = Array.isArray(erros)
+            ? erros.join(' ')
+            : erros && typeof erros === 'object'
+                ? Object.values(erros).flat().join(' ')
+                : corpo?.mensagem || `Erro ${resposta.status}`;
+
+        if (resposta.status === 401 && !opcoes.rotaPublica) {
+            window.dispatchEvent(new CustomEvent(EVENTO_SESSAO_EXPIRADA, { detail: mensagem }));
+        }
+        const erro = new Error(mensagem);
+        erro.status = resposta.status;
+        throw erro;
     }
+    return corpo;
 }
 
-export async function criarTarefa(titulo, descricao, status) {
-    try {
-        const resposta = await fetch(API_URL, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ titulo, descricao, status })
-        });
-        if (!resposta.ok) {
-            throw new Error('Erro ao adicionar a tarefa');
-        }
-        const novaTarefa = await resposta.json();
-        return novaTarefa;
-    } catch (error) {
-        Toastify({
-            text: "Erro ao adicionar a tarefa",
-            duration: 4000,
-            gravity: "top",
-            position: "right",
-            backgroundColor: "linear-gradient(to right, #ef4444, #b91c1c)",
-            stopOnFocus: true
-        }).showToast();
-    }
+// ---------- Autenticação ----------
+export function entrar(email, senha) {
+    return requisicao(`${BASE_URL}/auth/login`, {
+        method: 'POST', body: JSON.stringify({ email, senha }), rotaPublica: true
+    });
 }
 
-export async function excluirTarefa(id) {
-    try {
-        const resposta = await fetch(`${API_URL}/${id}`, {
-            method: 'DELETE'
-        });
-        if (!resposta.ok) {
-            throw new Error('Erro ao deletar a tarefa');
-        }
-    } catch (error) {
-        Toastify({
-            text: "Erro ao deletar a tarefa",
-            duration: 4000,
-            gravity: "top",
-            position: "right",
-            backgroundColor: "linear-gradient(to right, #ef4444, #b91c1c)",
-            stopOnFocus: true
-        }).showToast();
-    }
+export function cadastrar(nome, email, senha) {
+    return requisicao(`${BASE_URL}/auth/cadastro`, {
+        method: 'POST', body: JSON.stringify({ nome, email, senha }), rotaPublica: true
+    });
 }
 
-export async function atualizarTarefa(id, dados) {
-    try {
-        const resposta = await fetch(`${API_URL}/${id}`, {
-            method: 'PUT', 
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(dados)
-        });
-
-        if (!resposta.ok) {
-            throw new Error('Erro ao atualizar a tarefa');
-        }
-
-        const tarefaAtualizada = await resposta.json();
-        return tarefaAtualizada;
-
-    } catch (error) {
-        Toastify({
-            text: "Erro ao atualizar a tarefa",
-            duration: 4000,
-            gravity: "top",
-            position: "right",
-            backgroundColor: "linear-gradient(to right, #ef4444, #b91c1c)",
-            stopOnFocus: true
-        }).showToast();
-    }
+export function buscarUsuarioLogado() {
+    return requisicao(`${BASE_URL}/auth/eu`);
 }
 
+// ---------- Tarefas ----------
+export function listarTarefas() {
+    return requisicao(API_URL);
+}
 
+export function criarTarefa(dados) {
+    return requisicao(API_URL, { method: 'POST', body: JSON.stringify(dados) });
+}
 
+export function atualizarTarefa(id, dados) {
+    return requisicao(`${API_URL}/${id}`, { method: 'PUT', body: JSON.stringify(dados) });
+}
 
+export function atualizarStatus(id, status) {
+    return requisicao(`${API_URL}/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+}
 
-
-
-
-
+export function excluirTarefa(id) {
+    return requisicao(`${API_URL}/${id}`, { method: 'DELETE' });
+}

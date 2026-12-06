@@ -4,91 +4,297 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="DevTasks — organize suas tarefas com prioridade, prazo e status.">
     <title>DevTasks</title>
+    <script src="./js/tema.js?v=4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
         integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
         crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
     <link rel="shortcut icon" href="./img/meninaEstudando.png" type="image/x-icon">
-    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/style.css?v=4">
 </head>
 
 <body>
-    <header>
-        <h1 class="header-titulo">
-            <i class="fa-solid fa-list-check"></i> DevTasks
-        </h1>
-        <p class="header-paragrafo">
-            <i class="fa-solid fa-lightbulb"></i> Organize suas tarefas de forma simples e eficiente
-        </p>
+    <header class="topo">
+        <div class="topo-conteudo">
+            <a href="#" class="logo" aria-label="DevTasks — início">
+                <span class="logo-icone"><i class="fa-solid fa-list-check"></i></span>
+                DevTasks
+            </a>
+            <div class="topo-acoes">
+                <div class="usuario-menu so-logado">
+                    <span class="avatar" id="avatarUsuario" aria-hidden="true">?</span>
+                    <span class="usuario-nome" id="nomeUsuario"></span>
+                    <button type="button" class="botao-sair" id="botaoSair" title="Sair da conta">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i> <span>Sair</span>
+                    </button>
+                </div>
+                <button class="botao-tema" id="botaoTema" type="button" aria-label="Alternar tema claro/escuro"
+                    title="Alternar tema">
+                    <i class="fa-solid fa-moon icone-claro"></i>
+                    <i class="fa-solid fa-sun icone-escuro"></i>
+                </button>
+            </div>
+        </div>
     </header>
-    <main>
-        <section class="section-principal">
-            <img class="main-imagem" src="./img/meninaEstudando.png" alt="Imagem de menina estudando">
-            <div class="adicionar-tarefa">
-                <h2 class="section-subtitulo">Nova Tarefa</h2>
-                <form class="form-adicionar-tarefa">
-                    <label for="idTitulo">Titulo</label>
-                    <input type="text" id="idTitulo" name="titulo" placeholder="Digite o titulo da tarefa" required>
 
-                    <label for="idDescricao">Descrição</label>
-                    <input type="text" id="idDescricao" name="descricao" placeholder="Descreva a tarefa">
+    <!-- ===== Tela de login / cadastro ===== -->
+    <main class="tela-auth so-deslogado" id="telaAuth">
+        <section class="auth-cartao">
+            <div class="auth-marca">
+                <h1>Organize suas tarefas de forma <span>simples e eficiente</span></h1>
+                <ul class="auth-vantagens">
+                    <li><i class="fa-solid fa-lock"></i> Suas tarefas ficam visíveis só para você</li>
+                    <li><i class="fa-solid fa-flag"></i> Prioridades, prazos e alertas de atraso</li>
+                    <li><i class="fa-solid fa-chart-simple"></i> Acompanhe seu progresso</li>
+                </ul>
+                <img src="./img/meninaEstudando.png" alt="Ilustração de uma menina estudando">
+            </div>
 
-                    <label for="idStatus">Status</label>
-                    <select name="status" id="idStatus">
-                        <option value="a fazer">A fazer</option>
-                        <option value="em andamento">Em andamento</option>
-                        <option value="concluída">Concluída</option>
-                    </select>
+            <div class="auth-formularios">
+                <div class="auth-abas" role="tablist">
+                    <button type="button" class="auth-aba ativa" data-aba="entrar" role="tab" aria-selected="true">Entrar</button>
+                    <button type="button" class="auth-aba" data-aba="cadastro" role="tab" aria-selected="false">Criar conta</button>
+                </div>
 
-                    <button type="submit">Adicionar Tarefa</button>
+                <!-- Entrar -->
+                <form class="form-auth" id="formEntrar" novalidate>
+                    <h2>Bem-vinda(o) de volta! 👋</h2>
+                    <p class="auth-sub">Entre para ver suas tarefas.</p>
+
+                    <div class="campo">
+                        <label for="entrarEmail">E-mail</label>
+                        <input type="email" id="entrarEmail" autocomplete="email" placeholder="voce@email.com" required>
+                    </div>
+                    <div class="campo">
+                        <label for="entrarSenha">Senha</label>
+                        <div class="campo-senha">
+                            <input type="password" id="entrarSenha" autocomplete="current-password" placeholder="Sua senha" required>
+                            <button type="button" class="mostrar-senha" aria-label="Mostrar senha"><i class="fa-regular fa-eye"></i></button>
+                        </div>
+                    </div>
+
+                    <p class="auth-erro" role="alert"></p>
+
+                    <button type="submit" class="botao-primario">
+                        <i class="fa-solid fa-right-to-bracket"></i> <span>Entrar</span>
+                    </button>
+
+                    <div class="divisor"><span>ou</span></div>
+                    <button type="button" class="botao-secundario" id="botaoDemo">
+                        <i class="fa-solid fa-user-astronaut"></i> Entrar com a conta demo
+                    </button>
                 </form>
+
+                <!-- Cadastro -->
+                <form class="form-auth oculto" id="formCadastro" novalidate>
+                    <h2>Crie sua conta ✨</h2>
+                    <p class="auth-sub">Leva menos de um minuto.</p>
+
+                    <div class="campo">
+                        <label for="cadastroNome">Nome</label>
+                        <input type="text" id="cadastroNome" autocomplete="name" placeholder="Como quer ser chamada(o)?" maxlength="60" required>
+                    </div>
+                    <div class="campo">
+                        <label for="cadastroEmail">E-mail</label>
+                        <input type="email" id="cadastroEmail" autocomplete="email" placeholder="voce@email.com" required>
+                    </div>
+                    <div class="campo">
+                        <label for="cadastroSenha">Senha</label>
+                        <div class="campo-senha">
+                            <input type="password" id="cadastroSenha" autocomplete="new-password" placeholder="Mínimo de 6 caracteres" minlength="6" maxlength="72" required>
+                            <button type="button" class="mostrar-senha" aria-label="Mostrar senha"><i class="fa-regular fa-eye"></i></button>
+                        </div>
+                    </div>
+
+                    <p class="auth-erro" role="alert"></p>
+
+                    <button type="submit" class="botao-primario">
+                        <i class="fa-solid fa-user-plus"></i> <span>Criar conta</span>
+                    </button>
+                </form>
+
+                <p class="auth-aviso-servidor oculto" id="avisoServidor">
+                    <i class="fa-solid fa-mug-hot"></i> Acordando o servidor… a primeira requisição pode levar até 1 minuto.
+                </p>
             </div>
-
-        </section>
-
-        <section class="container-lista-tarefa">
-            <div class="div-tarefas">
-                <h2>Tarefas</h2>
-                <button>0 tarefa</button>
-            </div>
-
-            <div class="campo-pesquisa">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input class="pesquisa-tarefa" type="text" id="filtroTarefas"
-                    placeholder="Escreva o título da tarefa..." />
-            </div>
-            <div class="filtro-status">
-                <button data-status="todos">Todos</button>
-                <button data-status="a fazer">A Fazer</button>
-                <button data-status="em andamento">Em Andamento</button>
-                <button data-status="concluída">Concluídas</button>
-            </div>
-
-            <ul id="listaTarefas" class="lista-tarefa">
-
-            </ul>
         </section>
     </main>
-    <footer>
-        <p class="footer-paragrafo">
-            Desenvolvido por &copy; Fabyola Campos 2026
-        </p>
-        <div class="footer-sociais">
-            <a href="https://www.linkedin.com/in/fabyola-campos" target="_blank" aria-label="LinkedIn">
+
+    <main class="container so-logado">
+        <!-- ===== Boas-vindas + resumo ===== -->
+        <section class="hero">
+            <div class="hero-texto">
+                <p class="hero-saudacao" id="saudacao">Olá! 👋</p>
+                <h1 class="hero-titulo">Organize suas tarefas de forma <span>simples e eficiente</span></h1>
+                <p class="hero-data" id="dataHoje"></p>
+
+                <div class="progresso" aria-label="Progresso das tarefas">
+                    <div class="progresso-topo">
+                        <span>Progresso geral</span>
+                        <strong id="progressoTexto">0%</strong>
+                    </div>
+                    <div class="progresso-barra">
+                        <div class="progresso-preenchimento" id="progressoBarra" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+            <img class="hero-imagem" src="./img/meninaEstudando.png" alt="Ilustração de uma menina estudando">
+        </section>
+
+        <section class="estatisticas" aria-label="Resumo das tarefas">
+            <article class="card-estatistica total">
+                <span class="estatistica-icone"><i class="fa-solid fa-layer-group"></i></span>
+                <div><strong id="statTotal">0</strong><span>Total</span></div>
+            </article>
+            <article class="card-estatistica a-fazer">
+                <span class="estatistica-icone"><i class="fa-regular fa-circle"></i></span>
+                <div><strong id="statAFazer">0</strong><span>A fazer</span></div>
+            </article>
+            <article class="card-estatistica em-andamento">
+                <span class="estatistica-icone"><i class="fa-solid fa-spinner"></i></span>
+                <div><strong id="statAndamento">0</strong><span>Em andamento</span></div>
+            </article>
+            <article class="card-estatistica concluida">
+                <span class="estatistica-icone"><i class="fa-solid fa-circle-check"></i></span>
+                <div><strong id="statConcluidas">0</strong><span>Concluídas</span></div>
+            </article>
+            <article class="card-estatistica atrasada">
+                <span class="estatistica-icone"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                <div><strong id="statAtrasadas">0</strong><span>Atrasadas</span></div>
+            </article>
+        </section>
+
+        <div class="layout">
+            <!-- ===== Formulário ===== -->
+            <aside class="painel-form">
+                <form class="card form-tarefa" id="formTarefa" novalidate>
+                    <div class="form-cabecalho">
+                        <h2 id="formTitulo"><i class="fa-solid fa-plus"></i> Nova tarefa</h2>
+                        <button type="button" class="botao-texto oculto" id="botaoCancelar">
+                            <i class="fa-solid fa-xmark"></i> Cancelar
+                        </button>
+                    </div>
+
+                    <div class="campo">
+                        <label for="idTitulo">Título <span class="obrigatorio">*</span></label>
+                        <input type="text" id="idTitulo" name="titulo" maxlength="120"
+                            placeholder="Ex.: Estudar JavaScript" required autocomplete="off">
+                        <small class="erro-campo" id="erroTitulo"></small>
+                    </div>
+
+                    <div class="campo">
+                        <label for="idDescricao">Descrição</label>
+                        <textarea id="idDescricao" name="descricao" rows="3" maxlength="500"
+                            placeholder="Detalhes da tarefa (opcional)"></textarea>
+                        <small class="contador"><span id="contadorDescricao">0</span>/500</small>
+                    </div>
+
+                    <div class="campos-linha">
+                        <div class="campo">
+                            <label for="idStatus">Status</label>
+                            <select name="status" id="idStatus">
+                                <option value="a fazer">A fazer</option>
+                                <option value="em andamento">Em andamento</option>
+                                <option value="concluída">Concluída</option>
+                            </select>
+                        </div>
+                        <div class="campo">
+                            <label for="idPrioridade">Prioridade</label>
+                            <select name="prioridade" id="idPrioridade">
+                                <option value="baixa">Baixa</option>
+                                <option value="média" selected>Média</option>
+                                <option value="alta">Alta</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="campo">
+                        <label for="idPrazo">Prazo</label>
+                        <input type="date" id="idPrazo" name="prazo">
+                    </div>
+
+                    <button type="submit" class="botao-primario" id="botaoSalvar">
+                        <i class="fa-solid fa-plus"></i> <span>Adicionar tarefa</span>
+                    </button>
+                </form>
+            </aside>
+
+            <!-- ===== Lista ===== -->
+            <section class="painel-lista">
+                <div class="card barra-ferramentas">
+                    <div class="lista-cabecalho">
+                        <h2>Minhas tarefas</h2>
+                        <span class="contagem" id="contagem">0 tarefas</span>
+                    </div>
+
+                    <div class="ferramentas-linha">
+                        <div class="campo-pesquisa">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="search" id="filtroTarefas" placeholder="Buscar por título ou descrição..."
+                                aria-label="Buscar tarefas" />
+                        </div>
+                        <div class="ordenacao">
+                            <label for="ordenacao" class="sr-only">Ordenar por</label>
+                            <i class="fa-solid fa-arrow-down-wide-short"></i>
+                            <select id="ordenacao">
+                                <option value="recentes">Mais recentes</option>
+                                <option value="antigas">Mais antigas</option>
+                                <option value="prazo">Prazo mais próximo</option>
+                                <option value="prioridade">Maior prioridade</option>
+                                <option value="titulo">Título (A–Z)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="filtros" role="tablist" aria-label="Filtrar por status">
+                        <button type="button" class="chip ativo" data-status="todos">Todas <span data-contagem="todos">0</span></button>
+                        <button type="button" class="chip" data-status="a fazer">A fazer <span data-contagem="a fazer">0</span></button>
+                        <button type="button" class="chip" data-status="em andamento">Em andamento <span data-contagem="em andamento">0</span></button>
+                        <button type="button" class="chip" data-status="concluída">Concluídas <span data-contagem="concluída">0</span></button>
+                        <button type="button" class="chip" data-status="atrasadas">Atrasadas <span data-contagem="atrasadas">0</span></button>
+                    </div>
+                </div>
+
+                <ul id="listaTarefas" class="lista-tarefas" aria-live="polite"></ul>
+            </section>
+        </div>
+    </main>
+
+    <!-- ===== Modal de confirmação ===== -->
+    <div class="modal-fundo oculto" id="modalExcluir" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+        <div class="modal">
+            <span class="modal-icone"><i class="fa-regular fa-trash-can"></i></span>
+            <h3 id="modalTitulo">Excluir tarefa?</h3>
+            <p>A tarefa <strong id="modalNomeTarefa"></strong> será removida permanentemente.</p>
+            <div class="modal-acoes">
+                <button type="button" class="botao-secundario" id="modalCancelar">Cancelar</button>
+                <button type="button" class="botao-perigo" id="modalConfirmar">Excluir</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="rodape">
+        <p>Desenvolvido com <i class="fa-solid fa-heart"></i> por <strong>Fabyola Campos</strong> &copy; <span id="ano"></span></p>
+        <div class="rodape-sociais">
+            <a href="https://www.linkedin.com/in/fabyola-campos" target="_blank" rel="noopener" aria-label="LinkedIn">
                 <i class="fa-brands fa-linkedin"></i>
             </a>
-            <a href="https://github.com/fabyolafc" target="_blank" aria-label="GitHub">
+            <a href="https://github.com/fabyolafc" target="_blank" rel="noopener" aria-label="GitHub">
                 <i class="fa-brands fa-github"></i>
             </a>
-            <a href="https://www.instagram.com/fabyolacampos" target="_blank" aria-label="Instagram">
+            <a href="https://www.instagram.com/fabyolacampos" target="_blank" rel="noopener" aria-label="Instagram">
                 <i class="fa-brands fa-instagram"></i>
             </a>
         </div>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
-    <script type="module" src="./js/script.js"></script>
+    <script type="module" src="./js/script.js?v=4"></script>
 </body>
 
 </html>
