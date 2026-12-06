@@ -1,53 +1,54 @@
 const dataSource = require('../models');
 
+/**
+ * Service genérico de CRUD.
+ * Todos os métodos aceitam um "escopo" (filtro extra do WHERE), usado para
+ * garantir que cada usuário só enxergue e altere os próprios registros.
+ */
 class Services {
-  constructor(nomeDoModel) {
+  constructor(nomeDoModel, camposEditaveis = null) {
     this.model = nomeDoModel;
+    this.camposEditaveis = camposEditaveis; // lista branca de campos aceitos do cliente
   }
 
-  async pegaTodosOsRegistros () {
-    return dataSource[this.model].findAll();
+  get entidade() {
+    return dataSource[this.model];
   }
 
-  async pegaUmRegistroPorId(id) {
-    return dataSource[this.model].findByPk(id);
+  filtrarCampos(dados = {}) {
+    if (!this.camposEditaveis) return { ...dados };
+    return Object.fromEntries(
+      Object.entries(dados).filter(([campo]) => this.camposEditaveis.includes(campo))
+    );
   }
 
-  async criaRegistro(dadosDoRegistro) {
-    return dataSource[this.model].create(dadosDoRegistro);
+  async pegaTodosOsRegistros(escopo = {}) {
+    return this.entidade.findAll({ where: { ...escopo }, order: [['createdAt', 'DESC']] });
   }
 
-  async atualizaRegistro(dadosAtualizados, id) {
-    const listadeRegistrosAtualizados = await dataSource[this.model].update(dadosAtualizados, {
-      where: { id: id }
-    });
-    const updatedCount = Array.isArray(listadeRegistrosAtualizados) ? listadeRegistrosAtualizados[0] : listadeRegistrosAtualizados;
-    if (updatedCount === 0) {
-      return false;
-    }
-    return true;
+  async pegaUmRegistroPorId(id, escopo = {}) {
+    return this.entidade.findOne({ where: { ...escopo, id } });
   }
 
-  async atualizaStatus(status, id) {
-    const registro = await dataSource[this.model].findByPk(id);
-    if (!registro) return false;
-    registro.status = status;
+  async criaRegistro(dadosDoRegistro, escopo = {}) {
+    // o escopo vem por último para o cliente não conseguir sobrescrevê-lo
+    return this.entidade.create({ ...this.filtrarCampos(dadosDoRegistro), ...escopo });
+  }
+
+  async atualizaCampos(dadosAtualizados, id, escopo = {}) {
+    const registro = await this.pegaUmRegistroPorId(id, escopo);
+    if (!registro) return null;
+    registro.set(this.filtrarCampos(dadosAtualizados));
     await registro.save();
-    return true;
+    return registro;
   }
 
-  async atualizaCampos(dadosAtualizados, id) {
-    const registro = await dataSource[this.model].findByPk(id);
-    if (!registro) return false;
-    Object.keys(dadosAtualizados).forEach((key) => {
-      registro[key] = dadosAtualizados[key];
-    });
-    await registro.save();
-    return true;
+  async atualizaStatus(status, id, escopo = {}) {
+    return this.atualizaCampos({ status }, id, escopo);
   }
 
-  async excluiRegistro(id) {
-    return dataSource[this.model].destroy({ where: { id: id } });
+  async excluiRegistro(id, escopo = {}) {
+    return this.entidade.destroy({ where: { ...escopo, id } });
   }
 }
 

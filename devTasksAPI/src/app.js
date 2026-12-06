@@ -6,6 +6,9 @@ const swaggerSpec = require('./config/swagger');
 
 const app = express();
 
+// O Render fica atrás de um proxy: necessário para o rate limit identificar o IP real
+app.set('trust proxy', 1);
+
 // Configurar CORS
 app.use(cors({
     origin: [
@@ -14,11 +17,11 @@ app.use(cors({
         "http://127.0.0.1:5500"
     ],
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type"]
+    allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
 // Middleware para JSON
-app.use(express.json());
+app.use(express.json({ limit: '100kb' }));
 
 // Configurar Swagger
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));

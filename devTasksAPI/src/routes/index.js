@@ -1,5 +1,6 @@
 const express = require('express');
 const tarefas = require('./tarefasRoute.js');
+const auth = require('./authRoute.js');
 
 module.exports = (app) => {
     // Rota inicial - apresentação do projeto
@@ -12,9 +13,14 @@ module.exports = (app) => {
             email: 'fabyolacampos.dev@gmail.com',
             endpoints: {
                 documentation: 'https://api-taskss.onrender.com/api-docs',
-                tarefas: '/tarefas'
+                cadastro: 'POST /auth/cadastro',
+                login: 'POST /auth/login',
+                usuarioLogado: 'GET /auth/eu',
+                tarefas: '/tarefas (requer token JWT)'
             },
             features: [
+                'Cadastro e login com JWT',
+                'Cada usuário vê apenas as próprias tarefas',
                 'Criar tarefas',
                 'Listar todas as tarefas',
                 'Buscar tarefa por ID',
@@ -25,5 +31,6 @@ module.exports = (app) => {
         });
     });
 
+    app.use(auth);
     app.use(tarefas);
 };

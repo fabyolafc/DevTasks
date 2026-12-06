@@ -1,8 +1,12 @@
 const { Router } = require('express');
 const tarefasController = require('../controllers/TarefaController.js');
+const autenticar = require('../middlewares/autenticar.js');
 
 const tarefaController = new tarefasController();
 const router = Router();
+
+// Todas as rotas de tarefas exigem login; cada usuário só vê as próprias tarefas
+router.use('/tarefas', autenticar);
 
 /**
  * @swagger
@@ -21,6 +25,8 @@ const router = Router();
  *               type: array
  *               items:
  *                 $ref: '#/components/schemas/Tarefa'
+ *       401:
+ *         description: Não autenticado (token ausente, inválido ou expirado)
  *       500:
  *         description: Erro interno do servidor
  */
@@ -50,6 +56,8 @@ router.get('/tarefas', (req, res) => tarefaController.pegaTodos(req, res));
  *               $ref: '#/components/schemas/Tarefa'
  *       404:
  *         description: Tarefa não encontrada
+ *       401:
+ *         description: Não autenticado (token ausente, inválido ou expirado)
  *       500:
  *         description: Erro interno do servidor
  */
@@ -71,7 +79,6 @@ router.get('/tarefas/:id', (req, res) => tarefaController.pegaUmPorId(req, res))
  *             type: object
  *             required:
  *               - titulo
- *               - descricao
  *             properties:
  *               titulo:
  *                 type: string
@@ -82,10 +89,22 @@ router.get('/tarefas/:id', (req, res) => tarefaController.pegaUmPorId(req, res))
  *               status:
  *                 type: string
  *                 enum:
- *                   - pendente
- *                   - em_progresso
- *                   - concluida
+ *                   - a fazer
+ *                   - em andamento
+ *                   - concluída
  *                 description: Status inicial da tarefa
+ *               prioridade:
+ *                 type: string
+ *                 enum:
+ *                   - baixa
+ *                   - média
+ *                   - alta
+ *                 description: Prioridade da tarefa (padrão "média")
+ *               prazo:
+ *                 type: string
+ *                 format: date
+ *                 nullable: true
+ *                 description: Data limite (AAAA-MM-DD)
  *     responses:
  *       201:
  *         description: Tarefa criada com sucesso
@@ -95,6 +114,8 @@ router.get('/tarefas/:id', (req, res) => tarefaController.pegaUmPorId(req, res))
  *               $ref: '#/components/schemas/Tarefa'
  *       400:
  *         description: Dados inválidos fornecidos
+ *       401:
+ *         description: Não autenticado (token ausente, inválido ou expirado)
  *       500:
  *         description: Erro interno do servidor
  */
@@ -123,7 +144,6 @@ router.post('/tarefas', (req, res) => tarefaController.criaNovo(req, res));
  *             type: object
  *             required:
  *               - titulo
- *               - descricao
  *             properties:
  *               titulo:
  *                 type: string
@@ -134,10 +154,22 @@ router.post('/tarefas', (req, res) => tarefaController.criaNovo(req, res));
  *               status:
  *                 type: string
  *                 enum:
- *                   - pendente
- *                   - em_progresso
- *                   - concluida
+ *                   - a fazer
+ *                   - em andamento
+ *                   - concluída
  *                 description: Novo status da tarefa
+ *               prioridade:
+ *                 type: string
+ *                 enum:
+ *                   - baixa
+ *                   - média
+ *                   - alta
+ *                 description: Prioridade da tarefa (padrão "média")
+ *               prazo:
+ *                 type: string
+ *                 format: date
+ *                 nullable: true
+ *                 description: Data limite (AAAA-MM-DD)
  *     responses:
  *       200:
  *         description: Tarefa atualizada com sucesso
@@ -149,6 +181,8 @@ router.post('/tarefas', (req, res) => tarefaController.criaNovo(req, res));
  *         description: Dados inválidos fornecidos
  *       404:
  *         description: Tarefa não encontrada
+ *       401:
+ *         description: Não autenticado (token ausente, inválido ou expirado)
  *       500:
  *         description: Erro interno do servidor
  */
@@ -181,9 +215,9 @@ router.put('/tarefas/:id', (req, res) => tarefaController.atualiza(req, res));
  *               status:
  *                 type: string
  *                 enum:
- *                   - pendente
- *                   - em_progresso
- *                   - concluida
+ *                   - a fazer
+ *                   - em andamento
+ *                   - concluída
  *                 description: Novo status da tarefa
  *     responses:
  *       200:
@@ -196,6 +230,8 @@ router.put('/tarefas/:id', (req, res) => tarefaController.atualiza(req, res));
  *         description: Dados inválidos fornecidos
  *       404:
  *         description: Tarefa não encontrada
+ *       401:
+ *         description: Não autenticado (token ausente, inválido ou expirado)
  *       500:
  *         description: Erro interno do servidor
  */
@@ -221,6 +257,8 @@ router.patch('/tarefas/:id/status', (req, res) => tarefaController.atualizaStatu
  *         description: Tarefa deletada com sucesso
  *       404:
  *         description: Tarefa não encontrada
+ *       401:
+ *         description: Não autenticado (token ausente, inválido ou expirado)
  *       500:
  *         description: Erro interno do servidor
  */

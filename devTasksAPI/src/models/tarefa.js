@@ -10,7 +10,7 @@ module.exports = (sequelize, DataTypes) => {
      * The `models/index` file will call this method automatically.
      */
     static associate(models) {
-      // define association here
+      Tarefa.belongsTo(models.Usuario, { foreignKey: 'usuarioId', as: 'usuario' });
     }
   }
   Tarefa.init({
@@ -35,6 +35,31 @@ module.exports = (sequelize, DataTypes) => {
           msg: 'Status inválido. Valores permitidos: a fazer, em andamento, concluída'
         }
       }
+    },
+    prioridade: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      defaultValue: "média",
+      validate: {
+        isIn: {
+          args: [["baixa", "média", "alta"]],
+          msg: 'Prioridade inválida. Valores permitidos: baixa, média, alta'
+        }
+      }
+    },
+    prazo: {
+      type: DataTypes.DATEONLY,
+      allowNull: true,
+      validate: {
+        isDate: { msg: 'Prazo deve ser uma data válida (AAAA-MM-DD)' }
+      },
+      set(valor) {
+        this.setDataValue('prazo', valor === '' ? null : valor);
+      }
+    },
+    usuarioId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
     },
   }, {
     sequelize,

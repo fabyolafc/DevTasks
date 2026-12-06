@@ -1,8 +1,10 @@
-const Services = require('./Services.js');  
+const Services = require('./Services.js');
+
+const CAMPOS_EDITAVEIS = ['titulo', 'descricao', 'status', 'prioridade', 'prazo'];
 
 class TarefaServices extends Services {
   constructor() {
-    super('Tarefa');
+    super('Tarefa', CAMPOS_EDITAVEIS);
   }
 }
 
