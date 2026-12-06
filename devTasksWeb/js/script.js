@@ -9,7 +9,7 @@ import {
 } from './dom.js?v=4';
 import { estaAtrasada, dataLocal, notificar } from './utils.js?v=4';
 import { obterToken, obterUsuario, atualizarUsuario, encerrarSessao } from './sessao.js?v=4';
-import { iniciarAuth, mostrarTelaLogin } from './auth.js?v=4';
+import { iniciarAuth, mostrarTelaLogin } from './auth.js?v=5';
 
 const PREFS = 'devtasks:preferencias';
 const prefsSalvas = JSON.parse(localStorage.getItem(PREFS) || '{}');

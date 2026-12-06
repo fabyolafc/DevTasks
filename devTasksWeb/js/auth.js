@@ -1,6 +1,6 @@
 // Tela de login / cadastro
 import { entrar, cadastrar } from './api.js?v=4';
-import { salvarSessao } from './sessao.js?v=4';
+import { salvarSessao, encerrarSessao } from './sessao.js?v=4';
 
 const CONTA_DEMO = { email: 'demo@devtasks.com', senha: 'demo1234' };
 
@@ -21,7 +21,7 @@ function trocarAba(aba) {
 }
 
 function limparErros() {
-    document.querySelectorAll('.auth-erro').forEach(el => { el.textContent = ''; });
+    document.querySelectorAll('.auth-erro, .auth-sucesso').forEach(el => { el.textContent = ''; });
 }
 
 function mostrarErro(form, mensagem) {
@@ -111,12 +111,16 @@ export function iniciarAuth({ aoEntrar }) {
         if (senha.length < 6) return mostrarErro(formCadastro, 'A senha deve ter pelo menos 6 caracteres.');
 
         try {
-            await comCarregamento(formCadastro, 'Criando conta…', async () => {
-                const { token, usuario } = await cadastrar(nome, email, senha);
-                salvarSessao(token, usuario);
-                formCadastro.reset();
-                aoEntrar(usuario, { novaConta: true });
-            });
+            await comCarregamento(formCadastro, 'Criando conta…', () => cadastrar(nome, email, senha));
+            // Conta criada: não entra automaticamente, leva para o login com o e-mail preenchido
+            encerrarSessao();
+            formCadastro.reset();
+            trocarAba('entrar');
+            document.getElementById('entrarEmail').value = email;
+            document.getElementById('entrarSenha').value = '';
+            formEntrar.querySelector('.auth-sucesso').textContent =
+                `Conta criada com sucesso, ${nome.split(/\s+/)[0]}! Agora é só entrar com sua senha.`;
+            document.getElementById('entrarSenha').focus();
         } catch (erro) {
             mostrarErro(formCadastro, mensagemDeErro(erro));
         }

@@ -1052,6 +1052,23 @@ body {
 
 .auth-erro:empty { display: none; }
 
+.auth-sucesso {
+    font-size: .85rem;
+    color: var(--concluida);
+    background: var(--concluida-fundo);
+    padding: 10px 12px;
+    border-radius: var(--raio-sm);
+}
+
+.auth-sucesso::before {
+    content: "\f058";
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    margin-right: 6px;
+}
+
+.auth-sucesso:empty { display: none; }
+
 .form-auth .botao-primario,
 .form-auth .botao-secundario { width: 100%; }
 
